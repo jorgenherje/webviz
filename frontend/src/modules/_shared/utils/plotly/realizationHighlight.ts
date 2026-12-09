@@ -156,7 +156,6 @@ export function makeHistogramBarTraceWithHighlightedBin({
     return {
         x: percentages.map((_, binIndex) => bins.start + (binIndex + firstIndex + 0.5) * bins.size),
         y: percentages,
-        width: bins.size,
         type: "bar",
         name,
         showlegend: false,
