@@ -30,7 +30,7 @@ describe("realizationHighlight", () => {
 
         highlightPointsOfTrace(trace, [1, 2], 2, { color: "red" });
         expect(trace.selectedpoints).toEqual([1]);
-        expect(trace.selected).toEqual({ marker: { color: "red", size: 10, opacity: 1 } });
+        expect(trace.selected).toEqual({ marker: { color: "red", size: 14, opacity: 1 } });
         expect(trace.unselected).toEqual({ marker: { opacity: DIMMED_OPACITY } });
     });
 
@@ -39,7 +39,6 @@ describe("realizationHighlight", () => {
             values: [0.5, 0.6, 1.5],
             bins: { start: 0, size: 1 },
             color: "rgb(255, 0, 0)",
-            baseOpacity: 0.8,
             highlightedValue: 1.5,
             highlightedRealization: 7,
         });

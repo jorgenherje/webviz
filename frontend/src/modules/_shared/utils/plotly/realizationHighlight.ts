@@ -4,7 +4,15 @@ import type { BarData, BoxData, HistogramData, ScatterData, ViolinData } from "p
 /** Opacity of everything that is not the highlighted realization, while one is highlighted. */
 export const DIMMED_OPACITY = 0.6;
 export const HIGHLIGHTED_BORDER_WIDTH = 3;
-export const HIGHLIGHTED_MARKER_SIZE = 10;
+/** Size of the cross marking the highlighted value, the same as the statistical markers */
+export const HIGHLIGHTED_CROSS_MARKER_SIZE = 10;
+/** Size of a highlighted point in a scatter-like trace. Box and rug points are smaller, pass `size` for those. */
+export const HIGHLIGHTED_POINT_SIZE = 14;
+
+/** Fill opacity of histogram bins, and of the highlighted bin */
+export const HISTOGRAM_BIN_OPACITY = 0.7;
+/** Fill opacity of the other bins while a realization is highlighted */
+export const HISTOGRAM_DIMMED_BIN_OPACITY = 0.4;
 
 export type HistogramBins = { start: number; size: number };
 
@@ -71,7 +79,7 @@ export function highlightPointsOfTrace(
     highlightedRealization: number | null,
     options: { color?: string; size?: number; dimmedOpacity?: number } = {},
 ): void {
-    const { color, size = HIGHLIGHTED_MARKER_SIZE, dimmedOpacity = DIMMED_OPACITY } = options;
+    const { color, size = HIGHLIGHTED_POINT_SIZE, dimmedOpacity = DIMMED_OPACITY } = options;
     const pointIndices = getIndicesOfHighlightedRealization(realizations, highlightedRealization);
     if (pointIndices.length === 0) {
         return;
@@ -99,7 +107,7 @@ export function makeHighlightMarkerTrace(options: {
         mode: "markers",
         marker: {
             color,
-            size: HIGHLIGHTED_MARKER_SIZE,
+            size: HIGHLIGHTED_CROSS_MARKER_SIZE,
             symbol: "x",
             line: { color, width: HIGHLIGHTED_BORDER_WIDTH },
         },
@@ -120,14 +128,12 @@ export function makeHistogramBarTraceWithHighlightedBin({
     values,
     bins,
     color,
-    baseOpacity,
     highlightedValue,
     highlightedRealization,
 }: {
     values: number[];
     bins: HistogramBins;
     color: string;
-    baseOpacity: number;
     highlightedValue: number | null;
     highlightedRealization: number;
 }): Partial<BarData> {
@@ -154,7 +160,9 @@ export function makeHistogramBarTraceWithHighlightedBin({
             color: percentages.map((_, binIndex) =>
                 applyOpacityToColor(
                     color,
-                    highlightedBin === null || isHighlighted(binIndex) ? baseOpacity : baseOpacity * DIMMED_OPACITY,
+                    highlightedBin === null || isHighlighted(binIndex)
+                        ? HISTOGRAM_BIN_OPACITY
+                        : HISTOGRAM_DIMMED_BIN_OPACITY,
                 ),
             ),
             line: {
