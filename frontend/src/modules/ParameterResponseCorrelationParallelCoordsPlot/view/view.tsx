@@ -1,6 +1,7 @@
 import React from "react";
 
 import { Input, Warning } from "@mui/icons-material";
+import { useAtomValue } from "jotai";
 
 import type { ModuleViewProps } from "@framework/Module";
 import { useViewStatusWriter } from "@framework/StatusWriter";
@@ -16,6 +17,7 @@ import { createRankedParameterCorrelations, getRankedParameterData } from "@modu
 
 import type { Interfaces } from "../interfaces";
 
+import { highlightedRealizationAtom } from "./atoms/dashboardSettingAtoms";
 import { ParallelCoordinatesFigure } from "./utils/parallelCoordinatesFigure";
 
 export function View({ viewContext, workbenchSession }: ModuleViewProps<Interfaces>) {
@@ -24,10 +26,12 @@ export function View({ viewContext, workbenchSession }: ModuleViewProps<Interfac
     const [revNumberResponse, setRevNumberResponse] = React.useState<number>(0);
     const [prevNumParams, setPrevNumParams] = React.useState<number>(10);
     const [prevCorrCutOff, setPrevCorrCutOff] = React.useState<number>(0.0);
+    const [prevHighlightedRealization, setPrevHighlightedRealization] = React.useState<number | null>(null);
     const [prevSize, setPrevSize] = React.useState<Size2D | null>(null);
 
     const numParams = viewContext.useSettingsToViewInterfaceValue("numParams");
     const corrCutOff = viewContext.useSettingsToViewInterfaceValue("corrCutOff");
+    const highlightedRealization = useAtomValue(highlightedRealizationAtom);
     const ensembleSet = workbenchSession.getEnsembleSet();
 
     const statusWriter = useViewStatusWriter(viewContext);
@@ -46,11 +50,13 @@ export function View({ viewContext, workbenchSession }: ModuleViewProps<Interfac
         receiverResponse.revisionNumber !== revNumberResponse ||
         numParams !== prevNumParams ||
         corrCutOff !== prevCorrCutOff ||
+        highlightedRealization !== prevHighlightedRealization ||
         wrapperDivSize !== prevSize
     ) {
         setRevNumberResponse(receiverResponse.revisionNumber);
         setPrevNumParams(numParams);
         setPrevCorrCutOff(corrCutOff);
+        setPrevHighlightedRealization(highlightedRealization);
 
         setPrevSize(wrapperDivSize);
 
@@ -123,7 +129,7 @@ export function View({ viewContext, workbenchSession }: ModuleViewProps<Interfac
             );
             const rankedParametersData = getRankedParameterData(rankedParameterCorrelations, parameters);
             const figure = new ParallelCoordinatesFigure(wrapperDivSize);
-            figure.addPlot(responseData, rankedParametersData, {});
+            figure.addPlot(responseData, rankedParametersData, { highlightedRealization });
 
             setContent(<Plot data={figure.makePlotData()} layout={figure.makePlotLayout()} />);
             return;

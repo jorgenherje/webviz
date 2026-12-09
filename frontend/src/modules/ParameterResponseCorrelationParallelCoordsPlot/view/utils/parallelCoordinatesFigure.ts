@@ -44,13 +44,18 @@ export class ParallelCoordinatesFigure {
             colorscale?: string;
             showColorScale?: boolean;
             lineColor?: string;
+            highlightedRealization?: number | null;
         },
     ) {
         const { trace, dimensions } = createPlotParallelCoordinates(responseData, rankedParameters, options);
         this._figure.addTrace(trace, 1, 1);
         this._figure.updateSubplotTitle(`${responseData.displayName}`, 1, 1);
         const width = Math.max(this._wrapperDivSize.width, dimensions * 80 + 250);
-        this._figure.updateLayout({ width: width });
+        // The stable default uirevision would otherwise keep the previous brush state when the highlight changes
+        this._figure.updateLayout({
+            width: width,
+            uirevision: `highlight-${options.highlightedRealization ?? "none"}`,
+        });
     }
 
     makePlotData() {
@@ -69,9 +74,12 @@ function createPlotParallelCoordinates(
         colorscale?: string;
         showColorScale?: boolean;
         lineColor?: string;
+        highlightedRealization?: number | null;
     } = {},
 ): any {
-    const { colorscale = "Viridis", showColorScale = true, lineColor } = options;
+    const { colorscale = "Viridis", showColorScale = true, lineColor, highlightedRealization = null } = options;
+    const highlightedIndex =
+        highlightedRealization === null ? -1 : responseData.realizations.indexOf(highlightedRealization);
 
     const parameterDimensions: any = [];
 
@@ -86,6 +94,11 @@ function createPlotParallelCoordinates(
         label: responseData.displayName,
         values: responseData.values,
     };
+    if (highlightedIndex >= 0) {
+        // Parcoords has no per-line styling. Brushing the highlighted value keeps it in its normal color, drawn on top
+        // of the unselected lines, which are dimmed.
+        responseDimension.constraintrange = makeHighlightRange(responseData.values, highlightedIndex);
+    }
 
     const allDimensions = [responseDimension, ...parameterDimensions];
 
@@ -112,4 +125,23 @@ function createPlotParallelCoordinates(
     };
 
     return { trace, dimensions: allDimensions.length };
+}
+
+/**
+ * Range around the highlighted value, extending halfway to the nearest other values so the brush has a visible size
+ * without catching neighboring realizations.
+ */
+function makeHighlightRange(values: number[], highlightedIndex: number): [number, number] {
+    const value = values[highlightedIndex];
+    let below = -Infinity;
+    let above = Infinity;
+    values.forEach((other, index) => {
+        if (index === highlightedIndex) return;
+        if (other < value) below = Math.max(below, other);
+        else if (other > value) above = Math.min(above, other);
+    });
+    const margin = Math.max(Math.abs(value), 1) * 1e-9;
+    const lower = Number.isFinite(below) ? value - (value - below) / 2 : value - margin;
+    const upper = Number.isFinite(above) ? value + (above - value) / 2 : value + margin;
+    return [Math.min(lower, value - margin), Math.max(upper, value + margin)];
 }
