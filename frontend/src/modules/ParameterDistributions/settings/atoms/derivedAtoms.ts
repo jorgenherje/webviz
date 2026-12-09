@@ -16,10 +16,7 @@ import {
     selectedPriorEnsembleIdentAtom,
 } from "./persistableFixableAtoms";
 
-function shouldIncludeDistributionParameter(
-    parameter: Parameter,
-    showNumericDiscreteParameters: boolean,
-): boolean {
+function shouldIncludeDistributionParameter(parameter: Parameter, showNumericDiscreteParameters: boolean): boolean {
     if (parameter.type === ParameterType.CONTINUOUS) {
         return true;
     }

@@ -6,8 +6,10 @@ export const DIMMED_OPACITY = 0.6;
 export const HIGHLIGHTED_BORDER_WIDTH = 3;
 /** Size of the cross marking the highlighted value, the same as the statistical markers */
 export const HIGHLIGHTED_CROSS_MARKER_SIZE = 10;
-/** Size of a highlighted point in a scatter-like trace. Box and rug points are smaller, pass `size` for those. */
+/** Size of a highlighted point in a scatter-like trace */
 export const HIGHLIGHTED_POINT_SIZE = 14;
+/** Size of a highlighted point in box, violin and rug traces, whose points are smaller */
+export const HIGHLIGHTED_SMALL_POINT_SIZE = 9;
 
 /** Fill opacity of histogram bins, and of the highlighted bin */
 export const HISTOGRAM_BIN_OPACITY = 0.7;
@@ -128,12 +130,14 @@ export function makeHistogramBarTraceWithHighlightedBin({
     values,
     bins,
     color,
+    name,
     highlightedValue,
     highlightedRealization,
 }: {
     values: number[];
     bins: HistogramBins;
     color: string;
+    name?: string;
     highlightedValue: number | null;
     highlightedRealization: number;
 }): Partial<BarData> {
@@ -154,6 +158,7 @@ export function makeHistogramBarTraceWithHighlightedBin({
         y: percentages,
         width: bins.size,
         type: "bar",
+        name,
         showlegend: false,
         // Opacity is applied to the fill color only, as marker opacity would also fade the border
         marker: {
