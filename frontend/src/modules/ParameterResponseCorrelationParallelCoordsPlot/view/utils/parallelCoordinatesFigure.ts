@@ -140,7 +140,7 @@ function makeHighlightRange(values: number[], highlightedIndex: number): [number
         if (other < value) below = Math.max(below, other);
         else if (other > value) above = Math.min(above, other);
     });
-    const margin = Math.max(Math.abs(value), 1) * 1e-9;
+    const margin = Math.max(Math.abs(value), 1) * 1e-6;
     const lower = Number.isFinite(below) ? value - (value - below) / 2 : value - margin;
     const upper = Number.isFinite(above) ? value + (above - value) / 2 : value + margin;
     return [Math.min(lower, value - margin), Math.max(upper, value + margin)];
